@@ -1,0 +1,566 @@
+<!DOCTYPE html>
+<html lang="id">
+
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+    <title>SIRAMA - Tanaman Cabai</title>
+    <style>
+        :root {
+            --ink: #16231a;
+            --mut: #4d5f51;
+            --pill: rgba(255, 255, 255, .92);
+            --line: #7f967f;
+            --acc: #2f7d4f;
+            --ok: #15803d;
+            --warn: #b45309;
+            --bad: #1d6fb8;
+            box-sizing: border-box;
+            padding-top: env(safe-area-inset-top, 0px);
+            padding-bottom: env(safe-area-inset-bottom, 0px)
+        }
+
+        @media (prefers-color-scheme:dark) {
+            :root:not([data-theme="light"]) {
+                --ink: #e6efe6;
+                --mut: #a7bba9;
+                --pill: rgba(18, 28, 21, .92);
+                --line: #5c765f;
+                --acc: #4fbf84;
+                --ok: #6fd09a;
+                --warn: #f0b35a;
+                --bad: #7cc0f5;
+                color-scheme: dark
+            }
+        }
+
+        :root[data-theme="dark"] {
+            --ink: #e6efe6;
+            --mut: #a7bba9;
+            --pill: rgba(18, 28, 21, .92);
+            --line: #5c765f;
+            --acc: #4fbf84;
+            --ok: #6fd09a;
+            --warn: #f0b35a;
+            --bad: #7cc0f5;
+            color-scheme: dark
+        }
+
+        * {
+            box-sizing: border-box
+        }
+
+        html,
+        body {
+            height: 100%;
+            margin: 0
+        }
+
+        body {
+            background: #cfe6f5;
+            color: var(--ink);
+            font-family: "Segoe UI", system-ui, -apple-system, Roboto, sans-serif;
+            overflow: hidden
+        }
+
+        #c {
+            position: fixed;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            display: block;
+            cursor: grab;
+            touch-action: none
+        }
+
+        #c:active {
+            cursor: grabbing
+        }
+
+        #left {
+            position: fixed;
+            left: 14px;
+            top: calc(env(safe-area-inset-top, 0px) + 12px);
+            width: min(300px, calc(100% - 28px));
+            pointer-events: none
+        }
+
+        .card {
+            background: var(--pill);
+            border: 1px solid var(--line);
+            border-radius: 12px;
+            padding: 10px 12px;
+            pointer-events: auto
+        }
+
+        h1 {
+            margin: 0;
+            font-size: 22px
+        }
+
+        .sub {
+            margin: 2px 0 0;
+            font-size: 12px;
+            line-height: 1.4;
+            color: var(--mut)
+        }
+
+        #hud {
+            margin-top: 8px;
+            font-size: 12.5px
+        }
+
+        #hud div {
+            display: flex;
+            justify-content: space-between;
+            gap: 10px;
+            padding: 2px 0
+        }
+
+        #hud b {
+            font-variant-numeric: tabular-nums
+        }
+
+        #dec {
+            margin-top: 6px;
+            padding-top: 6px;
+            border-top: 1px solid var(--line);
+            font-weight: 600;
+            line-height: 1.35
+        }
+
+        #right {
+            position: fixed;
+            right: 14px;
+            top: calc(env(safe-area-inset-top, 0px) + 12px);
+            width: min(250px, calc(100% - 28px))
+        }
+
+        summary {
+            cursor: pointer;
+            font-weight: 600;
+            font-size: 13px
+        }
+
+        #leg {
+            margin: 8px 0 0;
+            padding: 0;
+            list-style: none;
+            max-height: 42vh;
+            overflow: auto
+        }
+
+        #leg button {
+            display: flex;
+            gap: 8px;
+            width: 100%;
+            text-align: left;
+            border: 0;
+            background: none;
+            padding: 5px 4px;
+            border-radius: 8px;
+            font-size: 12.5px
+        }
+
+        #leg button:hover,
+        #leg button.on {
+            background: rgba(47, 125, 79, .16)
+        }
+
+        #leg i {
+            font-style: normal;
+            min-width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            background: var(--acc);
+            color: #fff;
+            font-size: 11px;
+            display: grid;
+            place-items: center
+        }
+
+        #desc {
+            margin: 8px 0 0;
+            font-size: 12px;
+            line-height: 1.45;
+            color: var(--mut)
+        }
+
+        #labels {
+            position: fixed;
+            inset: 0;
+            pointer-events: none;
+            overflow: hidden
+        }
+
+        .lb {
+            position: absolute;
+            left: 0;
+            top: 0;
+            width: 20px;
+            height: 20px;
+            margin: -10px 0 0 -10px;
+            border-radius: 50%;
+            background: var(--acc);
+            color: #fff;
+            border: 2px solid #fff;
+            font-size: 10.5px;
+            font-weight: 700;
+            display: grid;
+            place-items: center
+        }
+
+        .lb.on {
+            background: #d97706;
+            transform: scale(1.35)
+        }
+
+        #bar {
+            position: fixed;
+            left: 50%;
+            transform: translateX(-50%);
+            bottom: calc(env(safe-area-inset-bottom, 0px) + 12px);
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+            justify-content: center;
+            width: calc(100% - 24px)
+        }
+
+        button {
+            font: inherit;
+            font-size: 13px;
+            padding: 9px 14px;
+            border-radius: 10px;
+            border: 1px solid var(--line);
+            background: var(--pill);
+            color: var(--ink);
+            cursor: pointer
+        }
+
+        button[aria-pressed="true"] {
+            background: var(--acc);
+            color: #fff;
+            border-color: var(--acc)
+        }
+
+        button:focus-visible {
+            outline: 2px solid var(--acc);
+            outline-offset: 2px
+        }
+
+        #note {
+            position: fixed;
+            right: 14px;
+            bottom: calc(env(safe-area-inset-bottom, 0px) + 70px);
+            font-size: 11px;
+            color: var(--mut);
+            max-width: 210px;
+            text-align: right
+        }
+
+        @media(max-width:760px) {
+            #note {
+                display: none
+            }
+
+            #right {
+                top: auto;
+                bottom: calc(env(safe-area-inset-bottom, 0px) + 100px)
+            }
+
+            #leg {
+                max-height: 26vh
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <canvas id="c"></canvas>
+    <div id="labels"></div>
+    <aside id="left">
+        <h1>SIRAMA</h1>
+        <p class="sub">Irigasi tetes presisi untuk tanaman cabai, mandiri tenaga surya, IoT-LoRa dan Machine Learning.
+            Seret untuk memutar, gulir atau cubit untuk zoom.</p>
+        <div class="card" id="hud">
+            <div><span>Kelembapan tanah zona A</span><b id="mA">–</b></div>
+            <div><span>Kelembapan tanah zona B</span><b id="mB">–</b></div>
+            <div><span>Tekanan udara</span><b id="pr">–</b></div>
+            <div><span>Prob. hujan 3 jam</span><b id="pb">–</b></div>
+            <div><span>Hujan terukur</span><b id="rm">–</b></div>
+            <div><span>Baterai</span><b id="bt">–</b></div>
+            <div id="dec"></div>
+        </div>
+    </aside>
+    <aside id="right">
+        <details class="card" id="det">
+            <summary>Daftar komponen</summary>
+            <ul id="leg"></ul>
+            <p id="desc">Pilih komponen untuk melihat fungsinya.</p>
+        </details>
+    </aside>
+    <div id="note">Rancangan konseptual. Dimensi dan penempatan belum diuji secara fisik.</div>
+    <div id="bar">
+        <button id="bRot" aria-pressed="true">Putar otomatis</button>
+        <button id="bLab" aria-pressed="true">Penanda</button>
+        <button id="bExp" aria-pressed="false">Exploded view</button>
+        <button id="bBox" aria-pressed="false">Fokus kotak kontrol</button>
+        <button id="bRain" aria-pressed="false">Simulasi hujan</button>
+        <button id="bRst">Reset tampilan</button>
+    </div>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+    <script>
+        (function () {
+            var T = THREE, cv = document.getElementById('c');
+            var R = new T.WebGLRenderer({ canvas: cv, antialias: true });
+            R.setPixelRatio(Math.min(devicePixelRatio, 2)); R.shadowMap.enabled = true; R.shadowMap.type = T.PCFSoftShadowMap;
+            var S = new T.Scene(), cam = new T.PerspectiveCamera(42, 1, .1, 100);
+            var skyD = new T.Color(0xcfe6f5), skyR = new T.Color(0x8e9ba6);
+            S.background = skyD.clone(); S.fog = new T.Fog(0xcfe6f5, 24, 50);
+            var hemi = new T.HemisphereLight(0xffffff, 0x6b5a45, .8); S.add(hemi);
+            var sun = new T.DirectionalLight(0xfff4e0, .9); sun.position.set(6, 10, 7); sun.castShadow = true;
+            sun.shadow.mapSize.set(1024, 1024); var sc = sun.shadow.camera; sc.left = -10; sc.right = 10; sc.top = 10; sc.bottom = -10; S.add(sun);
+
+            function M(c, o) { return new T.MeshStandardMaterial(Object.assign({ color: c, roughness: .6, metalness: .1 }, o || {})) }
+            function box(w, h, d, c, x, y, z, p, o) { var m = new T.Mesh(new T.BoxGeometry(w, h, d), o && o.mat ? o.mat : M(c, o)); m.position.set(x, y, z); m.castShadow = m.receiveShadow = true; (p || S).add(m); return m }
+            function cyl(rt, rb, h, c, x, y, z, p, o) { var m = new T.Mesh(new T.CylinderGeometry(rt, rb, h, 24), M(c, o)); m.position.set(x, y, z); m.castShadow = true; (p || S).add(m); return m }
+            function pipe(a, b, r, c, p) {
+                a = new T.Vector3(a[0], a[1], a[2]); b = new T.Vector3(b[0], b[1], b[2]); var d = b.clone().sub(a), m = new T.Mesh(new T.CylinderGeometry(r, r, d.length(), 10), M(c, { roughness: .4 }));
+                m.position.copy(a).add(b).multiplyScalar(.5); m.quaternion.setFromUnitVectors(new T.Vector3(0, 1, 0), d.normalize()); m.castShadow = true; (p || S).add(m); return m
+            }
+
+            /* tanah, rumput, bedengan */
+            box(18, .3, 12, 0x5f7a3c, 1, -.16, .2);
+            box(7, .02, 4.4, 0x7a5a3a, 3.1, .0, 1.3);
+            var Z = [.6, 2.0], waters = [];
+            Z.forEach(function (z) {
+                [z - .45, z + .45].forEach(function (zz) { box(5.98, .2, .06, 0x8a5a2b, 3.1, .1, zz) });
+                box(.06, .2, .96, 0x8a5a2b, .12, .1, z); box(.06, .2, .96, 0x8a5a2b, 6.08, .1, z);
+                box(5.84, .2, .84, 0x5b4630, 3.1, .1, z);
+                box(5.84, .01, .84, 0x1e2328, 3.1, .205, z, null, { roughness: .3, metalness: .3 })
+            });
+
+            /* tanaman */
+            var gS = new T.SphereGeometry(1, 12, 10), leaf = [M(0x2f8a45, { roughness: .8 }), M(0x3f9a4a, { roughness: .8 }), M(0x58b04f, { roughness: .8 })], fr = [M(0xd62828), M(0x4caf50), M(0xe85d04)], stM = M(0x5a8a3a);
+            var emit = [[], []], k = 0;
+            Z.forEach(function (z0, zi) {
+                [z0 - .2, z0 + .2].forEach(function (z, ri) {
+                    for (var x = .5 + ri * .3; x < 5.8; x += .6) {
+                        k++;
+                        var g = new T.Group(), s = .85 + ((k * 37) % 10) / 30; g.position.set(x, .21, z);
+                        var st = new T.Mesh(new T.CylinderGeometry(.02, .03, .5 * s, 8), stM); st.position.y = .25 * s; g.add(st);
+                        [[0, .6, 0, .2], [.13, .45, .05, .15], [-.12, .42, -.06, .15], [0, .3, .1, .12]].forEach(function (q, i) { var m = new T.Mesh(gS, leaf[(k + i) % 3]); m.scale.setScalar(q[3] * s); m.position.set(q[0] * s, q[1] * s, q[2] * s); m.castShadow = true; g.add(m) });
+                        for (var i = 0; i < 3; i++) { var f = new T.Mesh(new T.ConeGeometry(.025, .12, 6), fr[(k + i) % 3]); f.rotation.x = Math.PI; f.position.set(Math.sin(i * 2.4) * .14 * s, (.42 - i * .05) * s, Math.cos(i * 2.4) * .14 * s); g.add(f) }
+                        S.add(g); emit[zi].push([x, z])
+                    }
+                })
+            });
+
+            /* tiang, panel surya, kotak kontrol */
+            cyl(.07, .07, 3.1, 0x8a9099, -3, 1.55, 0, null, { metalness: .6 });
+            var panelG = new T.Group(); panelG.position.set(-3, 3.15, .1); panelG.rotation.x = .6; S.add(panelG);
+            var cn = document.createElement('canvas'); cn.width = cn.height = 256; var cx = cn.getContext('2d'); cx.fillStyle = '#12306b'; cx.fillRect(0, 0, 256, 256); cx.strokeStyle = '#7fa2d8'; cx.lineWidth = 2;
+            for (var i = 0; i <= 8; i++) { cx.beginPath(); cx.moveTo(i * 32, 0); cx.lineTo(i * 32, 256); cx.stroke() }
+            for (i = 0; i <= 5; i++) { cx.beginPath(); cx.moveTo(0, i * 51); cx.lineTo(256, i * 51); cx.stroke() }
+            box(3.2, .05, 1.8, 0, 0, .03, 0, panelG, { mat: new T.MeshStandardMaterial({ map: new T.CanvasTexture(cn), roughness: .25, metalness: .4 }) });
+            box(3.3, .07, 1.9, 0xcfd4da, 0, 0, 0, panelG, { metalness: .7 });
+            box(.1, .1, 1.4, 0x8a9099, 0, -.1, 0, panelG, { metalness: .6 });
+            pipe([-3, 3.0, 0], [-3, 2.85, .8], .04, 0x8a9099);
+
+            var cb = new T.Group(); cb.position.set(-3, 1.7, .37); S.add(cb);
+            var shellMat = M(0xc9ced4, { transparent: true, roughness: .5 });
+            var shell = box(1, 1.3, .5, 0, 0, 0, 0, cb, { mat: shellMat });
+            var cover = new T.Group(); cb.add(cover);
+            box(1.04, 1.34, .04, 0xdfe3e7, 0, 0, .27, cover);
+            box(.06, .06, .02, 0x3ddc84, .38, .55, .31, cover, { emissive: 0x3ddc84, emissiveIntensity: .8 });
+            box(.06, .06, .02, 0xff5d4d, .28, .55, .31, cover, { emissive: 0xff5d4d, emissiveIntensity: .6 });
+            var parts = [];
+            function part(w, h, d, c, x, y, z, ex, o) { var m = box(w, h, d, c, x, y, z, cb, o); parts.push({ m: m, b: m.position.clone(), e: new T.Vector3(ex[0], ex[1], ex[2]) }); return m }
+            var pBat = part(.55, .36, .3, 0x22262e, -.2, -.4, 0, [-.7, -.4, .5]);
+            var pChg = part(.34, .26, .07, 0xe08a1e, .26, -.38, .08, [.8, -.4, .9]);
+            var pEsp = part(.42, .26, .03, 0x1f6b3a, -.17, .28, .12, [-.9, .35, 1.3]); box(.14, .14, .02, 0x111111, 0, 0, .025, pEsp);
+            var pIna = part(.2, .14, .03, 0x2a6fd6, .27, .3, .12, [.9, .55, 1.7]);
+            var pRel = part(.26, .18, .04, 0xc23b3b, 0, -.02, .1, [0, .1, 2.1]);
+            cover.userData = { b: cover.position.clone(), e: new T.Vector3(0, 0, 2.8) };
+            cyl(.02, .02, .42, 0x1a1a1a, .35, .86, .1, cb); box(.08, .08, .08, 0x1a1a1a, .35, .66, .1, cb);
+            var antA = new T.Vector3(.35, 1.1, .1);
+
+            /* stasiun cuaca: rain gauge + BME280 */
+            var rg = new T.Group(); rg.position.set(-2.2, 0, 1.8); S.add(rg);
+            cyl(.03, .03, 1.3, 0x8a9099, 0, .65, 0, rg, { metalness: .6 });
+            cyl(.17, .17, .22, 0xeeeeee, 0, 1.4, 0, rg); cyl(.22, .12, .12, 0xf7f7f7, 0, 1.57, 0, rg);
+            box(.3, .03, .03, 0x8a9099, .15, .95, 0, rg);
+            for (i = 0; i < 3; i++)cyl(.14, .14, .025, 0xf4f4f4, .35, .9 + i * .06, 0, rg);
+
+            /* tangki + sensor level */
+            var tk = new T.Group(); tk.position.set(-1.8, 0, -2); S.add(tk);
+            cyl(.55, .55, 1.4, 0x7bb8e8, 0, .7, 0, tk, { transparent: true, opacity: .35, roughness: .2 });
+            cyl(.5, .5, .9, 0x2f8fd8, 0, .45, 0, tk, { transparent: true, opacity: .8 });
+            cyl(.58, .58, .08, 0x2b3139, 0, 1.44, 0, tk); box(.12, .08, .12, 0xd4a017, .2, 1.52, 0, tk);
+
+            /* pompa, filter, flow meter, katup 2 zona */
+            var pump = new T.Group(); pump.position.set(-1.8, .2, -1.1); S.add(pump);
+            box(.4, .3, .3, 0x2b6fb3, 0, 0, 0, pump); cyl(.14, .14, .35, 0x1f4f85, 0, .05, 0, pump).rotation.z = Math.PI / 2;
+            var PC = 0x2a2a2a;
+            pipe([-1.8, .2, -1.55], [-1.8, .2, -1.25], .06, PC); pipe([-1.8, .2, -.95], [-1.8, .12, -.4], .06, PC); pipe([-1.8, .12, -.4], [-.5, .12, -.4], .06, PC);
+            var filt = cyl(.1, .1, .4, 0x9aa3ad, -1.3, .14, -.4); filt.rotation.z = Math.PI / 2;
+            var flow = box(.26, .2, .2, 0x2e9c8f, -.9, .16, -.4);
+            pipe([-.5, .12, -.4], [-.5, .12, 2.0], .05, PC);
+            var valves = [];
+            Z.forEach(function (z, zi) {
+                var vm = M(0xd4a017); var v = new T.Mesh(new T.BoxGeometry(.2, .2, .2), vm); v.position.set(-.35, .18, z); v.castShadow = true; S.add(v); valves.push({ m: v, mat: vm });
+                pipe([-.5, .12, z], [-.2, .12, z], .05, PC); pipe([-.2, .12, z], [-.2, .23, z], .04, PC); pipe([-.2, .23, z - .2], [-.2, .23, z + .2], .04, PC);[z - .2, z + .2].forEach(function (zr) { pipe([-.2, .23, zr], [5.85, .23, zr], .02, 0x222222) })
+            });
+            pipe([-3, 1.05, .37], [-3, .05, .37], .015, 0x111111); pipe([-3, .05, .37], [-1.9, .05, -1], .015, 0x111111);
+
+            /* node sensor lapangan */
+            var fn = new T.Group(); fn.position.set(3, 0, 1.3); S.add(fn);
+            cyl(.025, .025, .9, 0x8a9099, 0, .45, 0, fn); box(.34, .24, .14, 0xd8dce0, 0, .95, 0, fn);
+            cyl(.012, .012, .3, 0x1a1a1a, .1, 1.22, 0, fn);
+            var nsp = box(.34, .02, .22, 0x12306b, 0, 1.18, -.02, fn); nsp.rotation.x = .5;
+            var antB = new T.Vector3(3.1, 1.37, 1.3);
+            var s1, s2;[[2.2, .6, .6], [2.45, .6, .4], [3.6, 2.0, .6], [3.85, 2.0, .4]].forEach(function (q, i) { var b = box(.07, q[2], .015, 0x2a2a2a, q[0], .52 - q[2] / 2, q[1]); box(.07, .08, .03, 0xf2f2f2, q[0], .54, q[1]); pipe([q[0], .56, q[1]], [3, .9, 1.3], .006, 0x111111); if (i == 0) s1 = b; if (i == 2) s2 = b });
+
+
+            /* gateway */
+            var gw = new T.Group(); gw.position.set(-4.6, 0, -.9); S.add(gw);
+            cyl(.05, .05, 1.4, 0x8a9099, 0, .7, 0, gw, { metalness: .6 }); box(.7, .5, .28, 0xe3e6ea, 0, 1.5, 0, gw);
+            box(.06, .06, .02, 0x3ddc84, .2, 1.62, .15, gw, { emissive: 0x3ddc84, emissiveIntensity: .8 });
+            cyl(.02, .02, .5, 0x111111, .25, 1.95, 0, gw); box(.08, .22, .04, 0x222222, -.2, 1.2, .1, gw);
+            var antC = new T.Vector3(-4.35, 2.22, -.9);
+
+            /* gelombang LoRa dan paket data */
+            function mkRings() { var a = []; for (var i = 0; i < 3; i++) { var m = new T.Mesh(new T.RingGeometry(.95, 1, 48), new T.MeshBasicMaterial({ color: 0x3aa0ff, transparent: true, side: T.DoubleSide, depthWrite: false })); m.rotation.x = -Math.PI / 2; S.add(m); a.push(m) } return a }
+            var rA = mkRings(), rB = mkRings(), rC = mkRings(), wA = new T.Vector3();
+            function wave(arr, p, t, ph) { arr.forEach(function (m, i) { var q = ((t * .45 + i / 3 + ph) % 1); m.position.copy(p); m.scale.setScalar(.1 + q * 1.3); m.material.opacity = .7 * (1 - q) }) }
+            function link(a, b) { var g = new T.BufferGeometry().setFromPoints([a, b]); S.add(new T.Line(g, new T.LineBasicMaterial({ color: 0x3aa0ff, transparent: true, opacity: .35 }))) }
+            var pk = [0, 1].map(function () { var m = new T.Mesh(new T.SphereGeometry(.07, 10, 8), new T.MeshBasicMaterial({ color: 0xffd34d })); S.add(m); return m });
+            link(antB, antC);
+
+            /* tetes air, hujan, awan */
+            var N = emit[0].length + emit[1].length, dp = new Float32Array(N * 3), dg = new T.BufferGeometry();
+            dg.setAttribute('position', new T.BufferAttribute(dp, 3));
+            S.add(new T.Points(dg, new T.PointsMaterial({ color: 0x3aa0ff, size: .07 })));
+            var RN = 600, rp = new Float32Array(RN * 3); for (i = 0; i < RN; i++) { rp[i * 3] = -5 + Math.random() * 12; rp[i * 3 + 1] = Math.random() * 8; rp[i * 3 + 2] = -4 + Math.random() * 9 }
+            var rgeo = new T.BufferGeometry(); rgeo.setAttribute('position', new T.BufferAttribute(rp, 3));
+            var rmat = new T.PointsMaterial({ color: 0x9fd0ff, size: .06, transparent: true, opacity: 0 }); S.add(new T.Points(rgeo, rmat));
+            var cl = new T.Group(); cl.position.set(0, 7.2, .5); S.add(cl); var clM = M(0xe8edf2, { transparent: true, opacity: 0, roughness: 1 });
+            [[0, 0, 0, 1.6], [1.6, .2, .3, 1.3], [-1.7, .1, -.2, 1.4], [3.2, 0, 0, 1.2], [-3.3, .1, .2, 1.2], [.6, .3, -1.3, 1.3]].forEach(function (q) { var m = new T.Mesh(gS, clM); m.scale.set(q[3] * 1.5, q[3], q[3] * 1.2); m.position.set(q[0], q[1], q[2]); cl.add(m) });
+
+            /* daftar komponen */
+            var items = [
+                ['Panel surya 50 Wp', 'Sumber energi utama, mengisi baterai LiFePO4 lewat MPPT.', panelG, [0, .4, 0]],
+                ['Antena LoRa', 'Mengirim data ke gateway tanpa internet dan menerima flag prakiraan hujan.', cb, [.35, 1.1, .1]],
+                ['Kotak kontrol IP65', 'Rumah elektronik, tahan hujan dan debu.', shell, [-.55, .75, 0]],
+                ['Baterai LiFePO4 10 Ah', 'Cadangan energi saat mendung dan malam, dilengkapi BMS.', pBat, [0, 0, 0], 1],
+                ['MPPT charge controller', 'Mengatur pengisian baterai dan memanen daya panel secara efisien.', pChg, [0, 0, 0], 1],
+                ['Heltec ESP32-S3 + LoRa', 'Otak sistem: inferensi ML di node, komunikasi LoRa SX1262.', pEsp, [0, 0, 0], 1],
+                ['Monitor daya INA226', 'Mengukur arus dan tegangan untuk memantau energi dan beban pompa.', pIna, [0, 0, 0], 1],
+                ['Relay / MOSFET', 'Menyalakan pompa dan katup berdasarkan keputusan model dan lapisan keselamatan.', pRel, [0, 0, 0], 1],
+                ['Rain gauge tipping bucket', 'Mengukur hujan aktual (mm) untuk menunda dan mengoreksi penyiraman.', rg, [0, 1.9, 0]],
+                ['Sensor BME280', 'Tekanan, suhu, dan RH. Tren tekanan menjadi dasar prediksi hujan lokal.', rg, [.35, 1.15, 0]],
+                ['Tangki + sensor level', 'Sensor ultrasonik memantau sisa air agar pompa tidak berjalan kosong.', tk, [0, 1.8, 0]],
+                ['Pompa DC 12 V', 'Mengambil air dari tandon atau saluran, aktif hanya bila lolos lapisan keselamatan.', pump, [0, .35, 0]],
+                ['Filter + flow meter', 'Filter 120 mesh mencegah emitter tersumbat, flow meter memverifikasi volume air.', { p: new T.Vector3(-1.1, .16, -.4) }, [0, .3, 0]],
+                ['Katup latching zona A', 'Membuka jaringan tetes zona A, hemat energi karena hanya butuh pulsa.', valves[0].m, [0, .3, 0]],
+                ['Katup latching zona B', 'Membuka jaringan tetes zona B secara independen.', valves[1].m, [0, .3, 0]],
+                ['Sensor kelembapan tanah (2 kedalaman)', 'Kapasitif di sekitar 10 dan 20 cm pada zona akar. Dasar keputusan siram per zona.', s1, [0, .6, 0]],
+                ['Node sensor LoRa lapangan', 'Node mandiri bertenaga surya mini di tengah lahan.', fn, [0, 1.5, 0]],
+                ['Gateway LoRa + 4G', 'Menyimpan data, dashboard lokal, sinkron cloud dan mengambil prakiraan BMKG.', gw, [0, 2.3, 0]],
+                ['Jaringan irigasi tetes', 'Pipa PE kecil dengan emitter pressure-compensating di tiap tanaman cabai.', { p: new T.Vector3(4.5, .23, .4) }, [0, .2, 0]]];
+            var LB = document.getElementById('labels'), legU = document.getElementById('leg'), desc = document.getElementById('desc'), sel = -1;
+            items.forEach(function (it, n) {
+                var e = document.createElement('div'); e.className = 'lb'; e.textContent = n + 1; LB.appendChild(e); it.e = e; it.off = new T.Vector3(it[3][0], it[3][1], it[3][2]);
+                var li = document.createElement('li'), b = document.createElement('button'); b.innerHTML = '<i>' + (n + 1) + '</i><span>' + it[0] + '</span>'; li.appendChild(b); legU.appendChild(li); it.b = b;
+                b.addEventListener('click', function () { pick(n) })
+            });
+            if (innerWidth > 760) document.getElementById('det').open = true;
+            function wpos(it) { var p = it[2].p ? it[2].p.clone() : it[2].getWorldPosition(new T.Vector3()); return p }
+
+            /* kamera */
+            var def = { th: .75, ph: 1.15, r: 13.5, t: new T.Vector3(.8, 1.2, .4) }, st = { th: def.th, ph: def.ph, r: def.r, t: def.t.clone() }, goal = null;
+            var auto = true, drag = false, px = 0, py = 0, pts = {}, pd = 0;
+            cv.addEventListener('pointerdown', function (e) {
+                cv.setPointerCapture(e.pointerId); pts[e.pointerId] = [e.clientX, e.clientY]; drag = true; px = e.clientX; py = e.clientY; goal = null;
+                if (Object.keys(pts).length == 2) { var k = Object.keys(pts); pd = Math.hypot(pts[k[0]][0] - pts[k[1]][0], pts[k[0]][1] - pts[k[1]][1]) }
+            });
+            cv.addEventListener('pointermove', function (e) {
+                if (!(e.pointerId in pts)) return; pts[e.pointerId] = [e.clientX, e.clientY]; var k = Object.keys(pts);
+                if (k.length == 2) { var d = Math.hypot(pts[k[0]][0] - pts[k[1]][0], pts[k[0]][1] - pts[k[1]][1]); st.r = Math.min(24, Math.max(2.5, st.r * pd / d)); pd = d; return }
+                st.th -= (e.clientX - px) * .007; st.ph = Math.min(1.5, Math.max(.15, st.ph - (e.clientY - py) * .006)); px = e.clientX; py = e.clientY
+            });
+            function up(e) { delete pts[e.pointerId]; drag = Object.keys(pts).length > 0 }
+            cv.addEventListener('pointerup', up); cv.addEventListener('pointercancel', up);
+            cv.addEventListener('wheel', function (e) { e.preventDefault(); st.r = Math.min(24, Math.max(2.5, st.r * (1 + e.deltaY * .001))) }, { passive: false });
+
+            /* tombol */
+            var showLab = true, expT = 0, expG = 0, rain = false, rt = 0;
+            function tog(id, fn) { var b = document.getElementById(id); b.addEventListener('click', function () { var v = b.getAttribute('aria-pressed') !== 'true'; b.setAttribute('aria-pressed', v); fn(v) }); return b }
+            tog('bRot', function (v) { auto = v }); tog('bLab', function (v) { showLab = v }); var bExp = tog('bExp', function (v) { expG = v ? 1 : 0 });
+            var bBox = tog('bBox', function (v) { goal = v ? { th: st.th, ph: 1.3, r: 4.8, t: new T.Vector3(-3, 1.7, .4) } : { th: st.th, ph: def.ph, r: def.r, t: def.t.clone() } });
+            tog('bRain', function (v) { rain = v });
+            document.getElementById('bRst').addEventListener('click', function () { goal = { th: def.th, ph: def.ph, r: def.r, t: def.t.clone() }; bBox.setAttribute('aria-pressed', 'false'); pick(-1) });
+            function pick(n) {
+                sel = n; items.forEach(function (it, i) { it.b.classList.toggle('on', i == n); it.e.classList.toggle('on', i == n) });
+                if (n < 0) { desc.textContent = 'Pilih komponen untuk melihat fungsinya.'; return }
+                var it = items[n]; desc.textContent = it[0] + ': ' + it[1];
+                if (it[4]) { expG = 1; bExp.setAttribute('aria-pressed', 'true'); goal = { th: st.th, ph: 1.3, r: 4.2, t: new T.Vector3(-3, 1.7, .6) } }
+                else goal = { th: st.th, ph: 1.1, r: 6, t: wpos(it) }
+            }
+
+            /* simulasi */
+            var m = [42, 36], irr = [false, false], bat = 88, rmm = 0, $ = function (i) { return document.getElementById(i) };
+            function sim(dt) {
+                for (var i = 0; i < 2; i++) {
+                    if (rain) { m[i] += .9 * dt; irr[i] = false }
+                    else { m[i] -= (.5 + .15 * i) * dt; if (!irr[i] && m[i] < 30) irr[i] = true; if (irr[i]) { m[i] += 2.6 * dt; if (m[i] >= 45) irr[i] = false } }
+                    m[i] = Math.min(70, Math.max(12, m[i]))
+                }
+                if (rain) rmm += .35 * dt; else rmm = Math.max(0, rmm - .05 * dt);
+                bat = Math.min(100, Math.max(30, bat + (rain ? -.02 : .04) * dt - (irr[0] || irr[1] ? .15 * dt : 0)))
+            }
+            function hud() {
+                function lv(i) { return m[i].toFixed(0) + '%' + (irr[i] ? ' (menyiram)' : '') } $('mA').textContent = lv(0); $('mB').textContent = lv(1);
+                $('pr').textContent = rain ? '1006 hPa ↓' : '1013 hPa →'; $('pb').textContent = rain ? '86%' : '14%';
+                $('rm').textContent = rmm.toFixed(1) + ' mm'; $('bt').textContent = bat.toFixed(0) + '%';
+                var d = $('dec');
+                if (rain) { d.textContent = 'Siram ditunda: tekanan turun dan hujan terukur. Tanah mendapat air hujan.'; d.style.color = 'var(--bad)' }
+                else if (irr[0] || irr[1]) { d.textContent = 'Menyiram zona ' + (irr[0] && irr[1] ? 'A dan B' : irr[0] ? 'A' : 'B') + ' sampai kelembapan 45%, lalu verifikasi ulang.'; d.style.color = 'var(--ok)' }
+                else { d.textContent = 'Standby: tanah masih cukup lembap, node deep sleep.'; d.style.color = 'var(--warn)' }
+            }
+
+            var v = new T.Vector3(), clk = new T.Clock(), hT = 0;
+            function size() { var w = innerWidth, h = innerHeight; R.setSize(w, h, false); cam.aspect = w / h; cam.updateProjectionMatrix() }
+            addEventListener('resize', size); size();
+            function loop() {
+                requestAnimationFrame(loop); var dt = Math.min(clk.getDelta(), .1), t = clk.elapsedTime;
+                sim(dt); hT += dt; if (hT > .25) { hT = 0; hud() }
+                rt += ((rain ? 1 : 0) - rt) * .04; waters.forEach(function (w, i) { w.visible = m[i] > .2; w.position.y = .1 + Math.min(m[i], 6) * .02 });
+                S.background.copy(skyD).lerp(skyR, rt); S.fog.color.copy(S.background); hemi.intensity = .8 - .3 * rt; sun.intensity = .9 - .6 * rt; clM.opacity = rt * .92; rmat.opacity = rt * .8;
+                for (var i = 0; i < RN; i++) { rp[i * 3 + 1] -= 9 * dt; if (rp[i * 3 + 1] < 0) rp[i * 3 + 1] = 8 } rgeo.attributes.position.needsUpdate = true;
+                var n = 0; emit.forEach(function (zE, zi) { zE.forEach(function (q, j) { var f = ((t * 1.3 + j * .37) % 1); dp[n * 3] = q[0]; dp[n * 3 + 1] = irr[zi] ? .23 - f * .2 : -5; dp[n * 3 + 2] = q[1]; n++ }) }); dg.attributes.position.needsUpdate = true;
+                valves.forEach(function (vl, zi) { vl.mat.emissive.setHex(irr[zi] ? 0x22c55e : 0x000000); vl.mat.emissiveIntensity = .7 });
+                if (auto && !drag && !goal) st.th += .003;
+                if (goal) { st.th += (goal.th - st.th) * .06; st.ph += (goal.ph - st.ph) * .06; st.r += (goal.r - st.r) * .06; st.t.lerp(goal.t, .06) }
+                cam.position.set(st.t.x + st.r * Math.sin(st.ph) * Math.sin(st.th), st.t.y + st.r * Math.cos(st.ph), st.t.z + st.r * Math.sin(st.ph) * Math.cos(st.th)); cam.lookAt(st.t);
+                expT += (expG - expT) * .08;
+                parts.forEach(function (p) { p.m.position.copy(p.b).addScaledVector(p.e, expT) });
+                cover.position.copy(cover.userData.b).addScaledVector(cover.userData.e, expT); shellMat.opacity = 1 - .78 * expT;
+                cb.updateMatrixWorld(true); v.copy(antA); cb.localToWorld(v); wA.copy(v);
+                wave(rA, wA, t, 0); wave(rB, antB, t, .33); wave(rC, antC, t, .66);
+                var f1 = (t * .5) % 1, f2 = (t * .5 + .5) % 1; pk[0].position.lerpVectors(antB, antC, f1); pk[1].position.lerpVectors(wA, antC, f2);
+                R.render(S, cam);
+                var w = innerWidth, h = innerHeight;
+                items.forEach(function (it) {
+                    var p = wpos(it).add(it.off), vis = showLab && (!it[4] || expT > .6); p.project(cam);
+                    if (!vis || p.z > 1) { it.e.style.display = 'none'; return }
+                    it.e.style.display = 'grid'; it.e.style.left = ((p.x + 1) / 2 * w) + 'px'; it.e.style.top = ((1 - p.y) / 2 * h) + 'px'
+                })
+            }
+            loop();
+        })();
+    </script>
+</body>
+
+</html>
