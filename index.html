@@ -282,7 +282,7 @@
     <aside id="left">
         <h1>SOLIRA</h1>
         <p class="sub">Sistem Irigasi Tetes Adaptif Mandiri Energi Berbasis LoRa dan Machine Learning untuk Tanaman
-            Cabai.
+            Hortikultura.
             Seret untuk memutar, gulir atau cubit untuk zoom.</p>
         <div class="card" id="hud">
             <div><span>Kelembapan tanah zona A</span><b id="mA">–</b></div>
@@ -469,7 +469,7 @@
                 ['Sensor kelembapan tanah (2 kedalaman)', 'Kapasitif di sekitar 10 dan 20 cm pada zona akar. Dasar keputusan siram per zona.', s1, [0, .6, 0]],
                 ['Node sensor LoRa lapangan', 'Node mandiri bertenaga surya mini di tengah lahan.', fn, [0, 1.5, 0]],
                 ['Gateway LoRa + 4G', 'Menyimpan data, dashboard lokal, sinkron cloud dan mengambil prakiraan BMKG.', gw, [0, 2.3, 0]],
-                ['Jaringan irigasi tetes', 'Pipa PE kecil dengan emitter pressure-compensating di tiap tanaman cabai.', { p: new T.Vector3(4.5, .23, .4) }, [0, .2, 0]]];
+                ['Jaringan irigasi tetes', 'Pipa PE kecil dengan emitter pressure-compensating di tiap tanaman Hortikultura.', { p: new T.Vector3(4.5, .23, .4) }, [0, .2, 0]]];
             var LB = document.getElementById('labels'), legU = document.getElementById('leg'), desc = document.getElementById('desc'), sel = -1;
             items.forEach(function (it, n) {
                 var e = document.createElement('div'); e.className = 'lb'; e.textContent = n + 1; LB.appendChild(e); it.e = e; it.off = new T.Vector3(it[3][0], it[3][1], it[3][2]);
